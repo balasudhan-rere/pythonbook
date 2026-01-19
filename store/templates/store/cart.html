@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <h1 class="display-5 fw-bold mb-3">Your Shopping Bag</h1>
+        <p class="text-muted">Review your selection before checkout</p>
+    </div>
+</div>
+
+<div class="row g-5">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <div id="cart-items" class="vstack gap-4">
+                    <!-- Items rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 bg-light">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4 font-serif">Order Summary</h4>
+
+                <div class="d-flex justify-content-between mb-2 text-muted">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">₹0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4 text-muted">
+                    <span>Shipping</span>
+                    <span>Free</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold fs-5">Total</span>
+                    <strong id="cart-total" class="fs-4 text-dark">₹0.00</strong>
+                </div>
+
+                <form id="checkout-form">
+                    <h5 class="fw-bold mb-3 small text-uppercase letter-spacing-1">Shipping Details</h5>
+                    <div class="mb-3">
+                        <input type="text" class="form-control form-control-lg bg-white border-0" id="name"
+                            placeholder="Full Name" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="email" class="form-control form-control-lg bg-white border-0" id="email"
+                            placeholder="Email Address" required>
+                    </div>
+                    <div class="mb-4">
+                        <textarea class="form-control form-control-lg bg-white border-0" id="address" rows="3"
+                            placeholder="Shipping Address" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">Proceed to
+                        Checkout</button>
+                    <p class="text-center mt-3 mb-0 small text-muted">
+                        <i class="fas fa-lock me-1"></i> Secure Checkout
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function renderCart() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const container = document.getElementById('cart-items');
+        let total = 0;
+
+        container.innerHTML = '';
+
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-bag fa-3x text-muted mb-3 opacity-50"></i>
+                    <p class="text-muted mb-0">Your bag is empty.</p>
+                    <a href="/" class="btn btn-link text-decoration-none mt-2">Start Shopping</a>
+                </div>`;
+        } else {
+            cart.forEach((item, index) => {
+                total += parseFloat(item.price);
+                const div = document.createElement('div');
+                div.className = 'd-flex align-items-center justify-content-between border-bottom pb-4 last-border-0';
+                div.innerHTML = `
+                    <div class="d-flex align-items-center gap-4">
+                        <div class="bg-light rounded-3 d-flex align-items-center justify-content-center text-muted" style="width: 80px; height: 100px;">
+                            <i class="fas fa-book fa-2x opacity-50"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1 fw-bold font-serif">${item.title}</h5>
+                            <p class="text-muted small mb-0">Hardcover</p>
+                            <button class="btn btn-link text-danger p-0 mt-2 text-decoration-none small" onclick="removeFromCart(${index})">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold fs-5">₹${item.price}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        const formattedTotal = '₹' + total.toFixed(2);
+        document.getElementById('cart-subtotal').innerText = formattedTotal;
+        document.getElementById('cart-total').innerText = formattedTotal;
+    }
+
+    function removeFromCart(index) {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart.splice(index, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        renderCart();
+        updateCartCount();
+    }
+
+    document.getElementById('checkout-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        if (cart.length === 0) {
+            alert('Cart is empty!');
+            return;
+        }
+
+        const data = {
+            customer_name: document.getElementById('name').value,
+            customer_email: document.getElementById('email').value,
+            customer_address: document.getElementById('address').value,
+            book_ids: cart.map(item => item.id)
+        };
+
+        try {
+            const response = await fetch('/api/orders/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                // Show success modal or redirect
+                alert('Order placed successfully! Thank you for your purchase.');
+                localStorage.removeItem('cart');
+                window.location.href = '/';
+            } else {
+                alert('Error placing order.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Something went wrong.');
+        }
+    });
+
+    // Helper to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    renderCart();
+</script>
+<style>
+    .last-border-0:last-child {
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+    }
+</style>
+{% endblock %}

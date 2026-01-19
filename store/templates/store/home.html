@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="row align-items-center mb-5 pb-5">
+    <div class="col-md-6">
+        <span class="text-gold text-uppercase letter-spacing-2 fw-bold small">Curated Collection</span>
+        <h1 class="display-3 fw-bold my-3">Discover Stories That Matter</h1>
+        <p class="lead text-muted mb-4">Explore our hand-picked selection of timeless classics and modern masterpieces.
+            Elevate your reading experience.</p>
+        <a href="#featured" class="btn btn-primary rounded-pill px-4">Browse Collection</a>
+    </div>
+    <div class="col-md-6 d-none d-md-block">
+        <div class="position-relative">
+            <div
+                style="position: absolute; width: 100%; height: 100%; background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, rgba(255,255,255,0) 70%); z-index: -1;">
+            </div>
+            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&q=80&w=800"
+                class="img-fluid rounded-4 shadow-lg" alt="Library">
+        </div>
+    </div>
+</div>
+
+<!-- Featured Section -->
+<div id="featured" class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Featured Books</h2>
+            <p class="text-muted mb-0">Hand-selected for the discerning reader</p>
+        </div>
+        <a href="#" class="text-decoration-none text-main fw-bold small">View All <i
+                class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for book in books %}
+        <div class="col">
+            <div class="card h-100 position-relative">
+                <a href="{% url 'book_detail' book.id %}" class="stretched-link"></a>
+                <div class="position-relative overflow-hidden" style="height: 480px;">
+                    {% if book.image %}
+                    <img src="{{ book.image.url }}" class="card-img w-100 h-100" alt="{{ book.title }}"
+                        style="object-fit: cover; transition: transform 0.5s ease;">
+                    {% else %}
+                    <div class="bg-light w-100 h-100 d-flex align-items-center justify-content-center">
+                        <span class="text-muted">No Cover</span>
+                    </div>
+                    {% endif %}
+                    <div class="card-img-overlay d-flex flex-column justify-content-end p-4"
+                        style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                        <h4 class="text-white fw-bold mb-1 font-serif">{{ book.title }}</h4>
+                        <p class="text-white-50 mb-0">{{ book.author }}</p>
+                    </div>
+                </div>
+                <!-- Hover/Details that appear on separate view mainly, but we keep card clean -->
+                <div class="card-body py-3 d-flex justify-content-between align-items-center bg-white border-top">
+                    <span class="fw-bold fs-5 text-dark">₹{{ book.price }}</span>
+                    <span class="btn btn-sm btn-outline-primary rounded-pill z-index-2 position-relative">Details</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 py-5 text-center">
+            <div class="py-5 bg-light rounded-3">
+                <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                <h3 class="text-muted">No books available</h3>
+                <p class="text-muted">Check back soon for our new collection.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Benefits Section -->
+<div class="row g-4 py-5 mb-5 row-cols-1 row-cols-lg-3">
+    <div class="col">
+        <div class="text-center p-4 h-100 bg-white rounded-4 shadow-sm">
+            <div class="text-gold mb-3">
+                <i class="fas fa-truck-fast fa-2x"></i>
+            </div>
+            <h4 class="fw-bold font-serif mb-2">Fast Delivery</h4>
+            <p class="text-muted small">We prioritize your reading time. Get your books delivered within 24 hours in
+                metro areas.</p>
+        </div>
+    </div>
+    <div class="col">
+        <div class="text-center p-4 h-100 bg-white rounded-4 shadow-sm">
+            <div class="text-gold mb-3">
+                <i class="fas fa-ribbon fa-2x"></i>
+            </div>
+            <h4 class="fw-bold font-serif mb-2">Virgin Quality</h4>
+            <p class="text-muted small">Every book is sourced directly from publishers. Guaranteed pristine condition.
+            </p>
+        </div>
+    </div>
+    <div class="col">
+        <div class="text-center p-4 h-100 bg-white rounded-4 shadow-sm">
+            <div class="text-gold mb-3">
+                <i class="fas fa-lock fa-2x"></i>
+            </div>
+            <h4 class="fw-bold font-serif mb-2">Secure Payment</h4>
+            <p class="text-muted small">Your transactions are protected with military-grade encryption.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Newsletter -->
+<div class="bg-dark text-white p-5 rounded-4 mb-5 position-relative overflow-hidden">
+    <div class="position-absolute top-0 end-0 opacity-10">
+        <i class="fas fa-book-open fa-10x"></i>
+    </div>
+    <div class="position-relative z-index-2 row align-items-center">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <h2 class="font-serif fw-bold mb-2">Join the Lumina Community</h2>
+            <p class="text-white-50 mb-0">Get weekly book recommendations and exclusive discounts.</p>
+        </div>
+        <div class="col-lg-6">
+            <form class="d-flex gap-2">
+                <input type="email" class="form-control form-control-lg border-0" placeholder="Enter your email">
+                <button class="btn btn-primary px-4 fw-bold">Subscribe</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

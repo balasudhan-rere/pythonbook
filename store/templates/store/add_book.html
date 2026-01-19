@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold font-serif">Add New Book</h1>
+            <p class="text-muted">Expand the collection with a new title</p>
+        </div>
+
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-body p-5">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger mb-4">
+                        <h6 class="fw-bold"><i class="fas fa-exclamation-circle me-2"></i>Please correct the errors
+                            below:</h6>
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-uppercase small letter-spacing-1">Book Title</label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-uppercase small letter-spacing-1">Author</label>
+                            {{ form.author }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-uppercase small letter-spacing-1">Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">₹</span>
+                                {{ form.price }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-uppercase small letter-spacing-1">Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-uppercase small letter-spacing-1">Cover Image</label>
+                            {{ form.image }}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                {{ form.is_featured }}
+                                <label class="form-check-label" for="id_is_featured">Feature this book on
+                                    homepage</label>
+                            </div>
+                        </div>
+
+                        <!-- Field Error Loops (Applied dynamically to all via form iteration if possible, but manual here for precision) -->
+                        {% for field in form %}
+                        {% if field.errors %}
+                        <div class="col-12 mt-0">
+                            <small class="text-danger fw-bold">* {{ field.label }}: {{ field.errors|striptags }}</small>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
+                                <i class="fas fa-plus me-2"></i>Add Book to Collection
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

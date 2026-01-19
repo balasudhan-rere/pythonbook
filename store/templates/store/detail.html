@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-5 align-items-center">
+    <!-- Book Cover Column -->
+    <div class="col-md-5">
+        <div class="position-relative">
+            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-10 rounded-4"
+                style="filter: blur(20px); transform: translate(10px, 10px); z-index: -1;"></div>
+            {% if book.image %}
+            <img src="{{ book.image.url }}" class="img-fluid rounded-4 shadow-lg w-100" alt="{{ book.title }}">
+            {% else %}
+            <div class="bg-secondary text-white rounded-4 d-flex align-items-center justify-content-center"
+                style="height: 600px;">
+                <span>No Image</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Book Details Column -->
+    <div class="col-md-7">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+            </ol>
+        </nav>
+
+        <h1 class="display-4 fw-bold mb-2">{{ book.title }}</h1>
+        <p class="h4 text-muted mb-4">{{ book.author }}</p>
+
+        <div class="d-flex align-items-center mb-4">
+            <div class="text-gold me-3">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+            </div>
+            <span class="text-muted small">4.8 (120 reviews)</span>
+        </div>
+
+        <h3 class="display-6 fw-bold mb-4">₹{{ book.price }}</h3>
+
+        <div class="mb-5">
+            <h5 class="fw-bold mb-3">Description</h5>
+            <p class="text-muted lead" style="font-size: 1.1rem;">{{ book.description }}</p>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button data-id="{{ book.id }}" data-title="{{ book.title }}" data-price="{{ book.price }}"
+                onclick="addToCart(Number(this.dataset.id), this.dataset.title, this.dataset.price)"
+                class="btn btn-primary rounded-pill px-5 py-3 flex-grow-1 flex-md-grow-0">
+                <i class="fas fa-shopping-bag me-2"></i>Add to Bag
+            </button>
+            <button class="btn btn-outline-primary rounded-pill px-4 py-3">
+                <i class="far fa-heart"></i>
+            </button>
+        </div>
+
+        <hr class="my-5 opacity-10">
+
+        <div class="row text-center">
+            <div class="col-4 border-end">
+                <p class="small text-muted mb-0 fw-bold">PAGES</p>
+                <p class="mb-0">320</p>
+            </div>
+            <div class="col-4 border-end">
+                <p class="small text-muted mb-0 fw-bold">LANGUAGE</p>
+                <p class="mb-0">English</p>
+            </div>
+            <div class="col-4">
+                <p class="small text-muted mb-0 fw-bold">RELEASE</p>
+                <p class="mb-0">2024</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
